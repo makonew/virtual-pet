@@ -1,44 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const controller = require('../controller/auth-controller');
 
-router.get('/register', (req, res) => {
-  res.render('register');
-});
+router.get('/register', controller.registerForm);
 
-router.post('/register', async (req, res) => {
-  try {
-    const { username, password } = req.body;
-    const user = new User({ username, password });
-    await user.save();
-    res.redirect('/auth/login');
-  } catch (error) {
-    res.render('register', { error: 'Nazwa użytkownika jest już zajęta' });
-  }
-});
+router.post('/register', controller.register);
 
-router.get('/login', (req, res) => {
-  res.render('login');
-});
+router.get('/login', controller.loginForm);
 
-router.post('/login', async (req, res) => {
-  try {
-    const { username, password } = req.body;
-    const user = await User.findOne({ username });
-    if (user && await user.comparePassword(password)) {
-      req.session.userId = user._id;
-      return res.redirect('/pet');
-    }
-    res.render('login', { error: 'Nieprawidłowa nazwa użytkownika lub hasło' });
-  } catch (error) {
-    res.render('login', { error: 'Nieprawidłowa nazwa użytkownika lub hasło' });
-  }
-});
+router.post('/login', controller.login);
 
-router.get('/logout', (req, res) => {
-  req.session.destroy(() => {
-    res.redirect('/auth/login');
-  });
-});
+router.get('/logout', controller.logout);
 
 module.exports = router;

@@ -1,66 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const Pet = require('../models/Pet');
+
 const { requireAuth } = require('../middleware/auth');
+const controller = require('../controller/pet-controller');
 
-router.get('/', requireAuth, async (req, res) => {
-  const pet = await Pet.findOne({ owner: req.session.userId });
-  if (!pet) {
-    return res.redirect('/pet/create');
-  }
-  pet.applyTimePassage();
-  await pet.save();
-  res.render('pet', { pet });
-});
+router.get('/', requireAuth, controller.getPet);
 
-router.get('/create', requireAuth, async (req, res) => {
-  const existingPet = await Pet.findOne({ owner: req.session.userId });
-  if (existingPet) {
-    return res.redirect('/pet');
-  }
-  res.render('create-pet');
-});
+router.get('/create', requireAuth, controller.createPetForm);
 
-router.post('/create', requireAuth, async (req, res) => {
-  try {
-    const { name } = req.body;
-    const existingPet = await Pet.findOne({ owner: req.session.userId });
-    if (existingPet) {
-      return res.redirect('/pet');
-    }
-    const pet = new Pet({ name, owner: req.session.userId });
-    await pet.save();
-    res.redirect('/pet');
-  } catch (error) {
-    res.render('create-pet', { error: 'Nie udało się stworzyć zwierzaka' });
-  }
-});
+router.post('/create', requireAuth, controller.createPet);
 
-router.post('/feed', requireAuth, async (req, res) => {
-  const pet = await Pet.findOne({ owner: req.session.userId });
-  if (pet) {
-    pet.feed();
-    await pet.save();
-  }
-    res.redirect('/pet');
-});
+router.post('/feed', requireAuth, controller.feedPet);
 
-router.post('/play', requireAuth, async (req, res) => {
-  const pet = await Pet.findOne({ owner: req.session.userId });
-  if (pet) {
-    pet.play();
-    await pet.save();
-  }
-  res.redirect('/pet');
-});
+router.post('/play', requireAuth, controller.playPet);
 
-router.post('/sleep', requireAuth, async (req, res) => {
-  const pet = await Pet.findOne({ owner: req.session.userId });
-  if (pet) {
-    pet.sleep();
-    await pet.save();
-  }
-  res.redirect('/pet');
-});
+router.post('/sleep', requireAuth, controller.sleepPet);
 
 module.exports = router;
